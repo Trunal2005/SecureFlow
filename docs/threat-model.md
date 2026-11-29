@@ -363,6 +363,10 @@ The following table documents known residual risks in the current SecureFlow imp
 
 ---
 
+### Scan retry status lifecycle
+
+Recoverable scan errors remain pending while BullMQ schedules another attempt. Terminal failure and dead-letter routing use the same exhaustion classifier, with the processor accounting for the attempt currently running. Unrecoverable persistence and installation errors terminate immediately. Retrying an older failed row clears obsolete completion and error fields before processing. A successful retry clears the previous error. These statuses describe execution progress and do not change policy verdicts or per-PR lease ownership.
+
 ## 7. Document Maintenance & Review Cadence
 
 Contributors and reviewers must treat this threat model as a living engineering specification. Update this document whenever a proposed change satisfies any of the following criteria:

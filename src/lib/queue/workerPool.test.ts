@@ -213,6 +213,10 @@ describe("scan job processing", () => {
     for (const err of [new ScanPersistenceError("FK"), new InvalidInstallationIdError("x")]) {
       mockProcessScanJob.mockRejectedValueOnce(err);
       await expect(process(job())).rejects.toMatchObject({ name: "UnrecoverableError" });
+      expect(mockUpdateProgress).toHaveBeenLastCalledWith(
+        "scan-1",
+        expect.objectContaining({ status: "FAILED", completedAt: expect.any(Date) }),
+      );
     }
   });
 
@@ -249,14 +253,12 @@ it("clears prior failure fields when a retry starts and succeeds", async () => {
   const { scanWorkerPool } = await load();
   scanWorkerPool.start();
   const process = bull.instances[0].processor;
-  mockProcessScanJob
-    .mockRejectedValueOnce(new Error("retry me"))
-    .mockResolvedValueOnce({
-      scannedFiles: 1,
-      vulnerabilitiesFound: 0,
-      riskScore: 0,
-      policyDecision: "PASS",
-    });
+  mockProcessScanJob.mockRejectedValueOnce(new Error("retry me")).mockResolvedValueOnce({
+    scannedFiles: 1,
+    vulnerabilitiesFound: 0,
+    riskScore: 0,
+    policyDecision: "PASS",
+  });
   const j = job();
   await expect(process(j)).rejects.toThrow("retry me");
   mockUpdateProgress.mockClear();
