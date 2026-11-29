@@ -375,3 +375,7 @@ Contributors and reviewers must treat this threat model as a living engineering 
 - [ ] **Audit Trail & Cryptography**: Adjusting cryptographic hashing, signature algorithms, secret rotation mechanisms, or audit log schemas.
 
 All pull requests touching security-sensitive components must confirm compliance with the [Pull Request Security Checklist](../.github/PULL_REQUEST_TEMPLATE.md).
+
+### Outbound webhook recovery admission
+
+The process-local outbound webhook circuit breaker reserves one outstanding recovery probe while half-open. Request permits are settled on success, HTTP failure, network failure and abort. Each permit is tied to its circuit generation, so a delayed response from an older state cannot close or reopen a newer recovery cycle. Retries acquire admission again before sending HTTP requests. Each worker replica maintains independent circuit state, so the bound applies within each process.
